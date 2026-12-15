@@ -1,5 +1,5 @@
 import { requireOrg } from "@/lib/auth/org";
-import { Card, PageTitle, Table, DateRange } from "@/components/ui";
+import { ExportActions, Card, PageTitle, Table, DateRange, CheckNote } from "@/components/ui";
 import { formatNumber } from "@/lib/money";
 import { today, yearStart, isDate } from "@/lib/dates";
 
@@ -16,7 +16,7 @@ export default async function TrialBalance({ params, searchParams }: { params: P
   return (
     <>
       <PageTitle title="Гүйлгээ баланс (тэнцэл)" sub="Суурь валютаар; орлого/зардлын данс санхүүгийн жилээр шинэчлэгдэнэ" />
-      <Card right={<DateRange from={from} to={to} />}>
+      <Card right={<div className="flex flex-wrap items-end gap-3"><DateRange from={from} to={to} /><ExportActions orgId={orgId} report="trial-balance" from={from} to={to} /></div>}>
         <Table head={["Код", "Данс", "Эхний Дт", "Эхний Кт", "Гүйлгээ Дт", "Гүйлгээ Кт", "Эцсийн Дт", "Эцсийн Кт"]} right={[2, 3, 4, 5, 6, 7]}>
           {rows.map(r => (<tr key={r.account_code}><td className="px-3 py-2 font-mono">{r.account_code}</td><td className="px-3 py-2">{r.account_name}</td>
             {(["opening_debit", "opening_credit", "period_debit", "period_credit", "closing_debit", "closing_credit"] as const).map(k => (
@@ -25,7 +25,7 @@ export default async function TrialBalance({ params, searchParams }: { params: P
             {(["opening_debit", "opening_credit", "period_debit", "period_credit", "closing_debit", "closing_credit"] as const).map(k => (
               <td key={k} className="px-3 py-2 text-right">{formatNumber(sum(k))}</td>))}</tr>
         </Table>
-        <p className={`mt-3 text-sm ${ok ? "text-emerald-600" : "text-red-600"}`}>{ok ? "Тэнцсэн ✓" : "Анхаар: тэнцэл зөрүүтэй байна"}</p>
+        <CheckNote ok={ok}>{ok ? "Тэнцсэн" : "Анхаар: тэнцэл зөрүүтэй байна"}</CheckNote>
       </Card>
     </>
   );
