@@ -22,7 +22,8 @@ export async function createAccountAction(orgId: string, formData: FormData) {
   const { error } = await supabase.from("chart_of_accounts").insert({
     organization_id: orgId, code: d.code, name: d.name, account_type: d.accountType,
     normal_balance: d.normalBalance, parent_account_id: d.parentId || null,
-    is_header: d.isHeader, allow_posting: !d.isHeader, requires_party: d.requiresParty
+    is_header: d.isHeader, allow_posting: !d.isHeader, requires_party: d.requiresParty,
+    is_cash: flag(formData.get("isCash")) && d.accountType === "asset" && !d.isHeader
   });
   if (error) return back(path, friendlyError(error.message));
   revalidatePath(path);
@@ -69,6 +70,24 @@ export async function createJournalDraftAction(input: unknown): Promise<JournalR
   if (error) return { ok: false, error: friendlyError(error.message) };
   revalidatePath(`/o/${d.organizationId}/journal`);
   return { ok: true, id: data as string };
+}
+
+export async function updateJournalDraftAction(entryId: string, input: unknown): Promise<JournalResult> {
+  const parsed = journalDraftSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
+  const d = parsed.data;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("update_journal_draft", {
+    p_entry: entryId, p_period: d.periodId, p_entry_date: d.entryDate,
+    p_description: d.description, p_currency: d.currency, p_exchange_rate: Number(d.exchangeRate),
+    p_lines: d.lines.map(l => ({
+      account_id: l.accountId, party_id: l.partyId || null, description: l.description || null,
+      debit: l.debit, credit: l.credit
+    }))
+  });
+  if (error) return { ok: false, error: friendlyError(error.message) };
+  revalidatePath(`/o/${d.organizationId}/journal`);
+  return { ok: true, id: entryId };
 }
 
 export async function postJournalAction(orgId: string, entryId: string) {
@@ -122,4 +141,20 @@ export async function createFiscalYearAction(orgId: string, formData: FormData) 
   });
   if (error) return back(path, friendlyError(error.message));
   revalidatePath(path);
+}
+
+export async function closeFiscalYearAction(orgId: string, fiscalYearId: string) {
+  const path = `/o/${orgId}/periods`;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("close_fiscal_year", { p_fiscal_year: fiscalYearId });
+  if (error) return back(path, friendlyError(error.message));
+  revalidatePath(`/o/${orgId}`, "layout");
+}
+
+export async function reopenFiscalYearAction(orgId: string, fiscalYearId: string) {
+  const path = `/o/${orgId}/periods`;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("reopen_fiscal_year", { p_fiscal_year: fiscalYearId });
+  if (error) return back(path, friendlyError(error.message));
+  revalidatePath(`/o/${orgId}`, "layout");
 }

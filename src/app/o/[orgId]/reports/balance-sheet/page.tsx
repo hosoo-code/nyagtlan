@@ -1,5 +1,5 @@
 import { requireOrg } from "@/lib/auth/org";
-import { Card, PageTitle, Table, inputCls, btnGhost } from "@/components/ui";
+import { ExportActions, Card, PageTitle, Table, inputCls, btnGhost, CheckNote } from "@/components/ui";
 import { formatNumber } from "@/lib/money";
 import { today, isDate } from "@/lib/dates";
 
@@ -21,12 +21,12 @@ export default async function BalanceSheet({ params, searchParams }: { params: P
   return (
     <>
       <PageTitle title="Санхүүгийн байдлын тайлан" sub="Удирдлагын тайлан — албан ёсны маягт биш" />
-      <Card right={<form className="flex items-end gap-3"><label className="text-xs font-medium">Огноо<input type="date" name="to" defaultValue={asOf} className={inputCls} /></label><button className={btnGhost}>Харах</button></form>}>
+      <Card right={<form className="flex items-end gap-3"><label className="text-xs font-medium text-slate-600">Огноо<input type="date" name="to" defaultValue={asOf} className={inputCls} /></label><button className={btnGhost}>Харах</button><ExportActions orgId={orgId} report="balance-sheet" to={asOf} /></form>}>
         <Table head={["Данс", "Дүн"]} right={[1]}>
           {block("Хөрөнгө", by("asset"))}{block("Өр төлбөр", by("liability"))}{block("Эздийн өмч", by("equity"))}
           <tr className="border-t-2 border-slate-300 font-bold"><td className="px-3 py-3">Өр төлбөр + Эздийн өмч</td><td className="px-3 py-3 text-right">{formatNumber(le)}</td></tr>
         </Table>
-        <p className={`mt-3 text-sm ${assets === le ? "text-emerald-600" : "text-red-600"}`}>{assets === le ? "Хөрөнгө = Өр төлбөр + Эздийн өмч ✓" : "Анхаар: баланс зөрүүтэй байна"}</p>
+        <CheckNote ok={assets === le}>{assets === le ? "Хөрөнгө = Өр төлбөр + Эздийн өмч" : "Анхаар: баланс зөрүүтэй байна"}</CheckNote>
       </Card>
     </>
   );

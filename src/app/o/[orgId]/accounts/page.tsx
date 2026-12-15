@@ -27,7 +27,8 @@ export default async function AccountsPage({ params, searchParams }: { params: P
               <select name="parentId" className={inputCls}><option value="">—</option>{headers.map(h => <option key={h.id} value={h.id}>{h.code} {h.name}</option>)}</select></label>
             <label className="flex items-center gap-2 text-xs font-medium"><input type="checkbox" name="isHeader" /> Бүлгийн данс</label>
             <label className="flex items-center gap-2 text-xs font-medium"><input type="checkbox" name="requiresParty" /> Харилцагч шаардах</label>
-            <div className="md:col-span-4 flex items-end justify-end"><button className={btnCls}>Нэмэх</button></div>
+            <label className="flex items-center gap-2 text-xs font-medium"><input type="checkbox" name="isCash" /> Мөнгөн хөрөнгө (касс, банк)</label>
+            <div className="md:col-span-3 flex items-end justify-end"><button className={btnCls}>Нэмэх</button></div>
           </form>
         </Card>
       )}
@@ -37,7 +38,7 @@ export default async function AccountsPage({ params, searchParams }: { params: P
             <tr key={a.id} className={a.is_header ? "bg-slate-50 font-semibold" : ""}>
               <td className="px-3 py-2 font-mono">{a.code}</td><td className="px-3 py-2">{a.name}</td>
               <td className="px-3 py-2">{TYPE[a.account_type]}</td><td className="px-3 py-2">{a.normal_balance === "debit" ? "Дт" : "Кт"}</td>
-              <td className="px-3 py-2">{a.allow_posting ? "Тийм" : "Үгүй"}{a.requires_party ? " · харилцагч" : ""}</td>
+              <td className="px-3 py-2">{a.allow_posting ? "Тийм" : "Үгүй"}{a.requires_party ? " · харилцагч" : ""}{a.is_cash ? " · мөнгө" : ""}</td>
               <td className="px-3 py-2">{a.is_active ? "Идэвхтэй" : "Идэвхгүй"}</td>
               <td className="px-3 py-2 text-right">{canEdit && (
                 <form action={toggleAccountAction.bind(null, orgId, a.id, !a.is_active)}><button className={btnGhost}>{a.is_active ? "Идэвхгүй болгох" : "Идэвхжүүлэх"}</button></form>)}</td>

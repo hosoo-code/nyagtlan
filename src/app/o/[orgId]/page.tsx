@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireOrg } from "@/lib/auth/org";
-import { Card, PageTitle, Badge } from "@/components/ui";
+import { Card, PageTitle, Badge, Stat, linkCls } from "@/components/ui";
 import { formatNumber } from "@/lib/money";
 import { today, yearStart } from "@/lib/dates";
 
@@ -21,14 +21,14 @@ export default async function OrgHome({ params }: { params: Promise<{ orgId: str
     <>
       <PageTitle title="Хянах самбар" sub="Он гарснаас өнөөдрийг хүртэл" />
       <div className="mt-6 grid gap-4 md:grid-cols-4">
-        {[["Орлого", formatNumber(rev)], ["Зардал", formatNumber(exp)], ["Ашиг (алдагдал)", formatNumber(rev - exp)], ["Ноорог журнал", String(drafts ?? 0)]].map(([k, v]) => (
-          <div key={k} className="rounded-2xl border border-slate-100 bg-white p-5 shadow-panel">
-            <p className="text-xs font-semibold uppercase text-slate-500">{k}</p><p className="mt-2 text-2xl font-bold">{v}</p>
-          </div>))}
+        <Stat label="Орлого" value={formatNumber(rev)} />
+        <Stat label="Зардал" value={formatNumber(exp)} />
+        <Stat label="Ашиг (алдагдал)" value={formatNumber(rev - exp)} tone={rev - exp < 0 ? "neg" : undefined} />
+        <Stat label="Ноорог журнал" value={String(drafts ?? 0)} />
       </div>
       <Card title="Одоогийн мөчлөг">
         {p ? <p className="text-sm">{p.name} <Badge status={p.status} /> · Батлагдсан журнал: {posted ?? 0}</p>
-          : <p className="text-sm text-amber-700">Өнөөдрийн огноог хамарсан санхүүгийн мөчлөг алга. <Link className="underline" href={`/o/${orgId}/periods`}>Санхүүгийн жил нэмэх</Link></p>}
+          : <p className="text-sm text-amber-800">Өнөөдрийн огноог хамарсан санхүүгийн мөчлөг алга. <Link className={linkCls} href={`/o/${orgId}/periods`}>Санхүүгийн жил нэмэх</Link></p>}
       </Card>
     </>
   );

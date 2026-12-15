@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireOrg } from "@/lib/auth/org";
-import { Card, PageTitle, Table, inputCls, btnGhost } from "@/components/ui";
+import { Card, PageTitle, Table, inputCls, btnGhost, linkCls } from "@/components/ui";
 import { formatNumber } from "@/lib/money";
 import { today, yearStart, isDate } from "@/lib/dates";
 
@@ -48,7 +48,7 @@ export default async function LedgerPage({ params, searchParams }: { params: Pro
             {rows.map((r, i) => {
               const d = Math.round(Number(r.base_debit) * 100), c = Math.round(Number(r.base_credit) * 100); run += d - c;
               return (<tr key={i}><td className="px-3 py-2">{r.entry_date}</td>
-                <td className="px-3 py-2 font-mono"><Link className="text-blue-600 underline" href={`/o/${orgId}/journal/${r.journal_entry_id}`}>{r.journal_number}</Link></td>
+                <td className="px-3 py-2 font-mono"><Link className={linkCls} href={`/o/${orgId}/journal/${r.journal_entry_id}`}>{r.journal_number}</Link></td>
                 <td className="px-3 py-2">{r.journal_description}</td><td className="px-3 py-2">{r.party_name}</td>
                 <td className="px-3 py-2 text-right">{d ? formatNumber(d / 100) : ""}</td><td className="px-3 py-2 text-right">{c ? formatNumber(c / 100) : ""}</td>
                 <td className="px-3 py-2 text-right">{formatNumber(sign * run / 100)}</td></tr>);

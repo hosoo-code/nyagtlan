@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireOrg, CAN_DRAFT } from "@/lib/auth/org";
-import { Card, PageTitle, Table, Badge, btnCls } from "@/components/ui";
+import { ExportActions, Card, PageTitle, Table, Badge, btnCls, linkCls } from "@/components/ui";
 
 export default async function JournalList({ params, searchParams }: { params: Promise<{ orgId: string }>; searchParams: Promise<{ status?: string }> }) {
   const { orgId } = await params; const { status } = await searchParams;
@@ -13,15 +13,16 @@ export default async function JournalList({ params, searchParams }: { params: Pr
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <PageTitle title="Журналын бичилт" sub="Сүүлийн 200 бичилт" />
-        {CAN_DRAFT.includes(role) && <Link className={btnCls} href={`/o/${orgId}/journal/new`}>Шинэ журнал</Link>}
+        <div className="flex flex-wrap gap-2"><ExportActions orgId={orgId} report="journal" from={`${new Date().getFullYear()}-01-01`} to={new Date().toISOString().slice(0, 10)} />
+          {CAN_DRAFT.includes(role) && <Link className={btnCls} href={`/o/${orgId}/journal/new`}>Шинэ журнал</Link>}</div>
       </div>
       <div className="mt-4 flex gap-2 text-sm">
         {[["", "Бүгд"], ["draft", "Ноорог"], ["posted", "Батлагдсан"], ["reversed", "Буцаагдсан"]].map(([v, l]) => (
-          <Link key={v} href={`?status=${v}`} className={`rounded-lg px-3 py-1 ${(status ?? "") === v ? "bg-blue-600 text-white" : "bg-white border border-slate-200"}`}>{l}</Link>))}
+          <Link key={v} href={`?status=${v}`} aria-current={(status ?? "") === v ? "true" : undefined} className={`rounded-lg px-3 py-1.5 font-medium transition-colors ${(status ?? "") === v ? "bg-slate-900 text-white" : "border border-slate-300 bg-white text-slate-700 hover:bg-slate-50"}`}>{l}</Link>))}
       </div>
       <Card><Table head={["Дугаар", "Огноо", "Утга", "Валют", "Төлөв"]}>
         {(data ?? []).map(e => (<tr key={e.id}>
-          <td className="px-3 py-2 font-mono"><Link className="text-blue-600 underline" href={`/o/${orgId}/journal/${e.id}`}>{e.journal_number}</Link></td>
+          <td className="whitespace-nowrap px-3 py-2.5 font-mono text-[13px]"><Link className={linkCls} href={`/o/${orgId}/journal/${e.id}`}>{e.journal_number}</Link></td>
           <td className="px-3 py-2">{e.entry_date}</td><td className="px-3 py-2">{e.description}</td>
           <td className="px-3 py-2">{e.currency}</td><td className="px-3 py-2"><Badge status={e.status} /></td></tr>))}
       </Table></Card>

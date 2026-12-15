@@ -1,5 +1,5 @@
 import { requireOrg } from "@/lib/auth/org";
-import { Card, PageTitle, Table, DateRange } from "@/components/ui";
+import { ExportActions, Card, PageTitle, Table, DateRange } from "@/components/ui";
 import { formatNumber } from "@/lib/money";
 import { today, yearStart, isDate } from "@/lib/dates";
 
@@ -20,7 +20,7 @@ export default async function IncomeStatement({ params, searchParams }: { params
   return (
     <>
       <PageTitle title="Орлого, зардлын тайлан" sub="Удирдлагын тайлан — албан ёсны маягт биш" />
-      <Card right={<DateRange from={from} to={to} />}>
+      <Card right={<div className="flex flex-wrap items-end gap-3"><DateRange from={from} to={to} /><ExportActions orgId={orgId} report="income-statement" from={from} to={to} /></div>}>
         <Table head={["Данс", "Дүн"]} right={[1]}>
           {block("Орлого", rev)}{block("Зардал", exp)}
           <tr className="border-t-2 border-slate-300 text-base font-bold"><td className="px-3 py-3">Цэвэр ашиг (алдагдал)</td><td className="px-3 py-3 text-right">{formatNumber(c(rev) - c(exp))}</td></tr>

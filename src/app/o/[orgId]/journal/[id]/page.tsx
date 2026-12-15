@@ -1,6 +1,7 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireOrg, CAN_POST, CAN_DRAFT } from "@/lib/auth/org";
-import { Card, PageTitle, ErrorBanner, Table, Badge, btnCls, btnDanger, inputCls } from "@/components/ui";
+import { Card, PageTitle, ErrorBanner, Table, Badge, btnCls, btnGhost, btnDanger, inputCls } from "@/components/ui";
 import { formatNumber } from "@/lib/money";
 import { today } from "@/lib/dates";
 import { postJournalAction, deleteDraftAction, reverseJournalAction } from "@/modules/accounting/actions";
@@ -34,7 +35,8 @@ export default async function JournalDetail({ params, searchParams }: { params: 
         </Table>
       </Card>
       {e.status === "draft" && (
-        <div className="mt-4 flex gap-3">
+        <div className="mt-4 flex flex-wrap gap-3">
+          {CAN_DRAFT.includes(role) && <Link className={btnGhost} href={`/o/${orgId}/journal/${id}/edit`}>Засах</Link>}
           {CAN_POST.includes(role) && <form action={postJournalAction.bind(null, orgId, id)}><button className={btnCls}>Батлах</button></form>}
           {CAN_DRAFT.includes(role) && <form action={deleteDraftAction.bind(null, orgId, id)}><button className={btnDanger}>Ноорог устгах</button></form>}
         </div>)}
